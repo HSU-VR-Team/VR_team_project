@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace YHI
+{
+    /// <summary>
+    /// 시야 UI. 카메라 앞을 따라다니며 <see cref="HandTarget"/>의 내용을 보여 준다.
+    /// </summary>
+    [RequireComponent(typeof(Canvas))]
+    public class ViewUI : MonoBehaviour
+    {
+        [SerializeField]
+        UnityEngine.UI.Text m_Text;
+
+        [SerializeField]
+        [Tooltip("카메라 기준 위치(m).")]
+        Vector3 m_Offset = new Vector3(0f, 0.18f, 0.8f);
+
+        HandTarget m_Target;
+
+        public string text => m_Text.text;
+
+        void Awake()
+        {
+            GetComponent<Canvas>().enabled = false;
+        }
+
+        void LateUpdate()
+        {
+            var mainCamera = Camera.main;
+            if (mainCamera == null)
+                return;
+
+            var cameraTransform = mainCamera.transform;
+            transform.SetPositionAndRotation(cameraTransform.TransformPoint(m_Offset), cameraTransform.rotation);
+        }
+
+        public void ShowContectMsg(HandTarget target)
+        {
+            m_Target = target;
+            m_Text.text = target.viewText;
+            GetComponent<Canvas>().enabled = !string.IsNullOrEmpty(target.viewText);
+        }
+        public void ShowDoneMsg(HandTarget target)
+        {
+            m_Target = target;
+            m_Text.text = target.doneTest;
+            GetComponent<Canvas>().enabled = !string.IsNullOrEmpty(target.doneTest);
+        }
+        public void Hide(HandTarget target)
+        {
+            // 다른 손이 새로 띄운 내용은 지우지 않는다.
+            if (!ReferenceEquals(m_Target, target))
+                return;
+
+            m_Target = null;
+            GetComponent<Canvas>().enabled = false;
+        }
+    }
+}

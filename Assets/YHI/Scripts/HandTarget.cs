@@ -4,7 +4,7 @@ using UnityEngine.Events;
 namespace YHI
 {
     /// <summary>
-    /// 부위. Collider가 있는 오브젝트에 붙이고, 태그(Selectable / Touchable / Pointable)로 상호작용 방식을 정한다.
+    /// 부위. Collider가 있는 오브젝트에 붙이고, 태그를 Selectable로 지정한다.
     /// </summary>
     public class HandTarget : MonoBehaviour
     {

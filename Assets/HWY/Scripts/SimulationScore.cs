@@ -33,7 +33,7 @@ public sealed class SimulationScore
     private readonly Dictionary<ResponseAction, float> completedAt = new Dictionary<ResponseAction, float>();
 
     public MentalResult Mental { get; private set; } = MentalResult.Unknown;
-    public BreathingResult Breathing { get; private set; } = BreathingResult.Unknown;
+    public BreathingResult Breathing { get; private set; } = BreathingResult.Unknown; 
 
     public bool Record(ResponseAction action, float elapsedSeconds)
     {

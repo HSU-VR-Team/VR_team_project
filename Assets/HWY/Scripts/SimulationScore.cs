@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
-public enum ResponseAction
+public enum Action
 {
-    CheckSafety, // 주변 안전 확인
     CheckResponse, // 반응 확인 -> 어깨 터치 정도로 생각
     Call119, // 119 신고
     RequestAed, // AED 요청
     CheckBreathing, // 호흡 확인
     StartChestCompressions, // 비정상 호흡이면 가슴압박 시작
-    UseAed // AED 사용
+    UseAed, // AED 사용
+    Shake // 환자를 흔드는 잘못된 행동
 }
 
 public enum MentalResult
@@ -29,7 +30,7 @@ public enum BreathingResult
 public sealed class SimulationScore
 {
     private const float CprGoalSeconds = 240f; // 골든 타임 4분으로 설정 -> 가슴 압박을 시작하는 시점까지의 시간
-    private readonly Dictionary<ResponseAction, float> completedAt = new Dictionary<ResponseAction, float>();
+    private readonly Dictionary<Action, float> completedAt = new Dictionary<Action, float>();
     private readonly bool requiresAed;
     private float? aedArrivalAt;
 
@@ -38,8 +39,6 @@ public sealed class SimulationScore
         this.requiresAed = requiresAed;
     }
 
-    public MentalResult Mental { get; private set; } = MentalResult.Unknown;
-    public BreathingResult Breathing { get; private set; } = BreathingResult.Unknown; 
     public bool AedHasArrived => aedArrivalAt.HasValue;
     public float? AedArrivalSeconds => aedArrivalAt;
 
@@ -54,85 +53,69 @@ public sealed class SimulationScore
         return true;
     }
 
-    public bool Record(ResponseAction action, float elapsedSeconds)
+    public bool Record(Action action, float elapsedSeconds)
     {
         // 잘못된 시간과 같은 행동의 중복 기록은 받지 않는다.
         if (float.IsNaN(elapsedSeconds) || float.IsInfinity(elapsedSeconds) || elapsedSeconds < 0f || completedAt.ContainsKey(action)
-            || (action == ResponseAction.UseAed && (!AedHasArrived || elapsedSeconds < aedArrivalAt.Value)))
+            || !Enum.IsDefined(typeof(Action), action)
+            || (action == Action.UseAed && (!AedHasArrived || elapsedSeconds < aedArrivalAt.Value)))
             return false;
 
         completedAt.Add(action, elapsedSeconds);
         return true;
     } // 행동과 완료 시각을 저장하고, 저장에 성공했는지 반환한다.
 
-    public bool SetMental(MentalResult result)
+    public ScoreResult Evaluate(MentalResult mental, BreathingResult breathing)
     {
-        // 반응 확인을 기록한 뒤 의식 상태를 한 번만 정할 수 있다.
-        if (result == MentalResult.Unknown || Mental != MentalResult.Unknown || !completedAt.ContainsKey(ResponseAction.CheckResponse))
-            return false;
-
-        Mental = result;
-        return true;
-    }
-
-    public bool SetBreathing(BreathingResult result)
-    {
-        // 의식이 없고 호흡 확인을 기록한 뒤 결과를 한 번만 정할 수 있다.
-        if (result == BreathingResult.Unknown || Breathing != BreathingResult.Unknown
-            || Mental != MentalResult.Unconscious || !completedAt.ContainsKey(ResponseAction.CheckBreathing))
-            return false;
-
-        Breathing = result;
-        return true;
-    }
-
-    public ScoreResult Evaluate()
-    {
-        var required = new List<ResponseAction>
+        var required = new List<Action>
         {
-            ResponseAction.CheckSafety,
-            ResponseAction.CheckResponse
+            Action.CheckResponse
         };
 
-        if (Mental == MentalResult.Unconscious)
+        if (mental == MentalResult.Unconscious)
         {
-            required.Add(ResponseAction.Call119);
-            required.Add(ResponseAction.RequestAed);
-            required.Add(ResponseAction.CheckBreathing);
-            if (Breathing == BreathingResult.Abnormal)
+            required.Add(Action.Call119);
+            required.Add(Action.RequestAed);
+            required.Add(Action.CheckBreathing);
+            if (breathing == BreathingResult.Abnormal)
             {
-                required.Add(ResponseAction.StartChestCompressions);
+                required.Add(Action.StartChestCompressions);
                 if (AedHasArrived)
-                    required.Add(ResponseAction.UseAed);
+                    required.Add(Action.UseAed);
             }
         }
 
         int completed = 0;
         int orderErrors = 0;
+        var missingActions = new List<Action>();
         float lastTime = -1f;
-        foreach (ResponseAction action in required)
+        foreach (Action action in required)
         {
             if (!completedAt.TryGetValue(action, out float time))
+            {
+                missingActions.Add(action);
                 continue;
+            }
 
             completed++;
-            // 119 신고와 AED 요청은 서로 순서를 강제하지 않지만 반응 확인 뒤에 한다.
-            if (action == ResponseAction.RequestAed
-                && completedAt.TryGetValue(ResponseAction.CheckResponse, out float responseTime)
+            // 119 신고와 AED 요청은 같은 상호작용에서 기록할 수 있다.
+            if (action == Action.RequestAed
+                && completedAt.TryGetValue(Action.CheckResponse, out float responseTime)
                 && time < responseTime)
                 orderErrors++;
-            else if (action != ResponseAction.RequestAed && time < lastTime)
+            else if (action != Action.RequestAed && time < lastTime)
                 orderErrors++;
-            lastTime = Math.Max(lastTime, time);
+            if (action != Action.RequestAed)
+                lastTime = Math.Max(lastTime, time);
         }
 
         // 배점은 게임 규칙이다. CPR 4분 기준은 첫 가슴압박 시작에만 적용한다.
         // 상태 확인 결과가 빠졌다면 해당 분기는 채점하지 않고 누락으로 센다.
-        int missingResults = (Mental == MentalResult.Unknown ? 1 : 0)
-            + (Mental == MentalResult.Unconscious && Breathing == BreathingResult.Unknown ? 1 : 0);
+        int missingResults = (mental == MentalResult.Unknown ? 1 : 0)
+            + (mental == MentalResult.Unconscious && breathing == BreathingResult.Unknown ? 1 : 0);
 
-        int recordedResults = (Mental == MentalResult.Unknown ? 0 : 1)
-            + (Mental == MentalResult.Unconscious && Breathing != BreathingResult.Unknown ? 1 : 0);
+        int recordedResults = (mental == MentalResult.Unknown ? 0 : 1)
+            + (mental == MentalResult.Unconscious && breathing != BreathingResult.Unknown ? 1 : 0);
 
         int actionPoints = (int)Math.Round(60f * (completed + recordedResults)
             / (required.Count + missingResults + recordedResults));
@@ -140,16 +123,19 @@ public sealed class SimulationScore
         int orderPoints = completed == 0 ? 0 : Math.Max(0, 20 - 5 * orderErrors);
 
         int timePoints = 0;
-        if (Breathing == BreathingResult.Abnormal && completedAt.TryGetValue(ResponseAction.StartChestCompressions, out float cprTime))
+        if (breathing == BreathingResult.Abnormal && completedAt.TryGetValue(Action.StartChestCompressions, out float cprTime))
             timePoints = (int)Math.Round(20f * Math.Max(0f, 1f - cprTime / CprGoalSeconds));
 
         // 의식이 있거나 정상 호흡이면 CPR 시간 점수가 없으므로 80점을 100점으로 환산한다.
-        int total = Mental == MentalResult.Conscious || Breathing == BreathingResult.Normal
+        int total = mental == MentalResult.Conscious || breathing == BreathingResult.Normal
             ? (int)Math.Round((actionPoints + orderPoints) * 1.25f)
             : actionPoints + orderPoints + timePoints;
 
-        return new ScoreResult(Math.Min(100, total), actionPoints, orderPoints, timePoints,
-            required.Count - completed + missingResults, orderErrors);
+        int shakePenalty = completedAt.ContainsKey(Action.Shake) ? 5 : 0;
+        return new ScoreResult(Math.Max(0, Math.Min(100, total - shakePenalty)), actionPoints, orderPoints, timePoints,
+            missingActions.Count + missingResults, orderErrors, shakePenalty,
+            missingActions.AsReadOnly(), new ReadOnlyDictionary<Action, float>(new Dictionary<Action, float>(completedAt)),
+            mental == MentalResult.Unknown, mental == MentalResult.Unconscious && breathing == BreathingResult.Unknown);
     }
 }
 
@@ -161,8 +147,15 @@ public readonly struct ScoreResult
     public readonly int TimePoints;
     public readonly int MissingActions;
     public readonly int OrderErrors;
+    public readonly int ShakePenalty;
+    public readonly IReadOnlyList<Action> MissingActionTypes;
+    public readonly IReadOnlyDictionary<Action, float> RecordedActions;
+    public readonly bool MissingMentalResult;
+    public readonly bool MissingBreathingResult;
 
-    public ScoreResult(int total, int actionPoints, int orderPoints, int timePoints, int missingActions, int orderErrors)
+    public ScoreResult(int total, int actionPoints, int orderPoints, int timePoints, int missingActions, int orderErrors,
+        int shakePenalty, IReadOnlyList<Action> missingActionTypes, IReadOnlyDictionary<Action, float> recordedActions,
+        bool missingMentalResult, bool missingBreathingResult)
     {
         Total = total;
         ActionPoints = actionPoints;
@@ -170,5 +163,10 @@ public readonly struct ScoreResult
         TimePoints = timePoints;
         MissingActions = missingActions;
         OrderErrors = orderErrors;
+        ShakePenalty = shakePenalty;
+        MissingActionTypes = missingActionTypes;
+        RecordedActions = recordedActions;
+        MissingMentalResult = missingMentalResult;
+        MissingBreathingResult = missingBreathingResult;
     }
 }

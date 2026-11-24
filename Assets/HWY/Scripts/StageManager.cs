@@ -1,0 +1,82 @@
+using UnityEngine;
+
+public sealed class StageManager : MonoBehaviour
+{
+    [SerializeField] private GameSessionManager gameSessionManager;
+    [SerializeField] private MentalResult scenarioMental = MentalResult.Unconscious;
+    [SerializeField] private BreathingResult scenarioBreathing = BreathingResult.Abnormal;
+    [SerializeField] private bool requiresAed = false;
+
+    private SimulationScore score;
+    private float startedAt;
+    private MentalResult mental = MentalResult.Unknown;
+    private BreathingResult breathing = BreathingResult.Unknown;
+
+    public bool IsRunning { get; private set; }
+    public bool HasResult { get; private set; }
+    public ScoreResult LastResult { get; private set; }
+    public MentalResult Mental => mental;
+    public BreathingResult Breathing => breathing;
+    public bool AedHasArrived => score != null && score.AedHasArrived;
+    public float? AedArrivalSeconds => score != null ? score.AedArrivalSeconds : null;
+    public float ElapsedSeconds => IsRunning ? Time.realtimeSinceStartup - startedAt : 0f;
+
+    public bool BeginStage()
+    {
+        if (IsRunning)
+            return false;
+
+        score = new SimulationScore(requiresAed);
+        mental = MentalResult.Unknown;
+        breathing = BreathingResult.Unknown;
+        startedAt = Time.realtimeSinceStartup;
+        IsRunning = true;
+        HasResult = false;
+        return true;
+    }
+
+    public bool RecordAction(Action action)
+    {
+        if (!IsRunning || (action == Action.CheckBreathing && mental != MentalResult.Unconscious)
+            || !score.Record(action, ElapsedSeconds))
+            return false;
+
+        if (action == Action.CheckResponse)
+            mental = scenarioMental;
+        else if (action == Action.CheckBreathing)
+            breathing = scenarioBreathing;
+        return true;
+    }
+
+    public MentalResult CheckResponse()
+    {
+        return Mental;
+    }
+
+    public BreathingResult CheckBreathing()
+    {
+        return Breathing;
+    }
+
+    public bool NotifyAedArrived() => IsRunning && score.RecordAedArrival(ElapsedSeconds);
+
+    public bool EndStage()
+    {
+        if (!IsRunning)
+            return false;
+
+        if (gameSessionManager == null)
+            gameSessionManager = FindFirstObjectByType<GameSessionManager>();
+        if (gameSessionManager == null)
+        {
+            Debug.LogError("GameSessionManager가 없어 스테이지 결과를 저장할 수 없습니다.", this);
+            return false;
+        }
+
+        LastResult = score.Evaluate(mental, breathing);
+        IsRunning = false;
+        HasResult = true;
+        gameSessionManager.RecordStageResult(LastResult);
+        return true;
+    }
+}

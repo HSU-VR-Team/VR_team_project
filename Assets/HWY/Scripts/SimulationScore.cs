@@ -9,7 +9,6 @@ public enum ResponseAction
     RequestAed, // AED 요청
     CheckBreathing, // 호흡 확인
     StartChestCompressions, // 비정상 호흡이면 가슴압박 시작
-    AedArrives, // AED 도착
     UseAed // AED 사용
 }
 
@@ -31,14 +30,35 @@ public sealed class SimulationScore
 {
     private const float CprGoalSeconds = 240f; // 골든 타임 4분으로 설정 -> 가슴 압박을 시작하는 시점까지의 시간
     private readonly Dictionary<ResponseAction, float> completedAt = new Dictionary<ResponseAction, float>();
+    private readonly bool requiresAed;
+    private float? aedArrivalAt;
+
+    public SimulationScore(bool requiresAed = false)
+    {
+        this.requiresAed = requiresAed;
+    }
 
     public MentalResult Mental { get; private set; } = MentalResult.Unknown;
     public BreathingResult Breathing { get; private set; } = BreathingResult.Unknown; 
+    public bool AedHasArrived => aedArrivalAt.HasValue;
+    public float? AedArrivalSeconds => aedArrivalAt;
+
+    public bool RecordAedArrival(float elapsedSeconds)
+    {
+        // AED 도착은 플레이어 행동이 아닌 상황 이벤트로 따로 기록한다.
+        if (!requiresAed || AedHasArrived || float.IsNaN(elapsedSeconds)
+            || float.IsInfinity(elapsedSeconds) || elapsedSeconds < 0f)
+            return false;
+
+        aedArrivalAt = elapsedSeconds;
+        return true;
+    }
 
     public bool Record(ResponseAction action, float elapsedSeconds)
     {
         // 잘못된 시간과 같은 행동의 중복 기록은 받지 않는다.
-        if (float.IsNaN(elapsedSeconds) || float.IsInfinity(elapsedSeconds) || elapsedSeconds < 0f || completedAt.ContainsKey(action))
+        if (float.IsNaN(elapsedSeconds) || float.IsInfinity(elapsedSeconds) || elapsedSeconds < 0f || completedAt.ContainsKey(action)
+            || (action == ResponseAction.UseAed && (!AedHasArrived || elapsedSeconds < aedArrivalAt.Value)))
             return false;
 
         completedAt.Add(action, elapsedSeconds);
@@ -82,7 +102,7 @@ public sealed class SimulationScore
             if (Breathing == BreathingResult.Abnormal)
             {
                 required.Add(ResponseAction.StartChestCompressions);
-                if (completedAt.ContainsKey(ResponseAction.AedArrives))
+                if (AedHasArrived)
                     required.Add(ResponseAction.UseAed);
             }
         }
@@ -105,11 +125,6 @@ public sealed class SimulationScore
                 orderErrors++;
             lastTime = Math.Max(lastTime, time);
         }
-
-        if (completedAt.TryGetValue(ResponseAction.AedArrives, out float arrivalTime)
-            && completedAt.TryGetValue(ResponseAction.UseAed, out float useTime)
-            && useTime < arrivalTime)
-            orderErrors++;
 
         // 배점은 게임 규칙이다. CPR 4분 기준은 첫 가슴압박 시작에만 적용한다.
         // 상태 확인 결과가 빠졌다면 해당 분기는 채점하지 않고 누락으로 센다.

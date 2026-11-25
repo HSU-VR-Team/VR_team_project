@@ -43,11 +43,11 @@ namespace YHI
         public void ShowDoneMsg(HandTarget target)
         {
             // 완료 문구가 없으면 시작 문구를 그대로 둔다.
-            if (string.IsNullOrEmpty(target.doneTest))
+            if (string.IsNullOrEmpty(target.doneText))
                 return;
 
             m_Target = target;
-            m_Text.text = target.doneTest;
+            m_Text.text = target.doneText;
             GetComponent<Canvas>().enabled = true;
         }
         public void Hide(HandTarget target)

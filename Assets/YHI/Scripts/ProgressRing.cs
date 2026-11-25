@@ -6,7 +6,7 @@ namespace YHI
     /// 손 위에 표시되는 원형 프로그레스 바.
     /// </summary>
     [RequireComponent(typeof(Canvas))]
-    public class HandProgressRing : MonoBehaviour
+    public class ProgressRing : MonoBehaviour
     {
         [SerializeField]
         UnityEngine.UI.Image m_Fill;

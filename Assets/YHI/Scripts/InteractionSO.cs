@@ -1,0 +1,13 @@
+using UnityEngine;
+namespace YHI{
+    [CreateAssetMenu(menuName="InterationSO", fileName ="Interaction")]
+    public class InteractionSO : ScriptableObject
+    {
+        [SerializeField][TextArea]
+        [Tooltip("손이 닿거나 가리키는 동안 시야 UI에 표시할 내용.")]
+        public string viewText;
+        [SerializeField][TextArea]
+        [Tooltip("완료 후에 표시할 내용")]
+        public string doneText;
+    }
+}

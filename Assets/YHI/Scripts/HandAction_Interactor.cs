@@ -1,18 +1,18 @@
+using Oculus.Interaction;
 using UnityEngine;
 
 namespace YHI
 {
     /// <summary>
-    /// 손과 손가락의 공통 부분. <see cref="HandTarget"/>을 찾는 방법만 자식이 정하고, 찾으면 <see cref="Contact"/>를 부른다.
+    /// 손. 가리키거나 댄 <see cref="HandTarget"/>과 상호작용한다. 래퍼 이벤트가 호출한다.
     /// </summary>
-    public abstract class Interactor : MonoBehaviour
+    public class HandAction_Interactor : MonoBehaviour
     {
         // 손이 떨려 접촉이 잠깐 끊겨도 유지하는 시간(초).
         const float k_ReleaseDelay = 0.15f;
 
-        [SerializeField]
-        [Tooltip("상호작용할 태그.")]
-        protected string m_TargetTag = "Selectable";
+        [SerializeField] RayInteractor m_Ray;
+        [SerializeField] TouchHandGrabInteractor m_Touch;
 
         [SerializeField]
         [Min(0f)]
@@ -21,18 +21,18 @@ namespace YHI
 
         [SerializeField]
         [Tooltip("진행을 보여 줄 링. 비워 두면 자식에서 찾는다.")]
-        HandProgressRing m_Ring;
-
+        ProgressRing m_Ring;
         ViewUI m_ViewUI;
         HandTarget m_Target;
-        float m_LastContactTime;
+        bool m_Contact;
+        float m_ReleaseTime;
         float m_HeldTime;
         bool m_Done;
 
         void Start()
         {
             m_ViewUI = FindAnyObjectByType<ViewUI>();
-            m_Ring = m_Ring == null ? GetComponentInChildren<HandProgressRing>() : m_Ring;
+            m_Ring = m_Ring == null ? GetComponentInChildren<ProgressRing>() : m_Ring;
         }
 
         void OnDisable()
@@ -40,19 +40,48 @@ namespace YHI
             End();
         }
 
+        public void BeginRay() => Begin(m_Ray.Interactable);
+        public void BeginTouch() => Begin(m_Touch.Interactable);
+
+        public void Release()
+        {
+            m_Contact = false;
+            m_ReleaseTime = Time.time;
+        }
+
+        void Begin(Component hovered)
+        {
+            var target = hovered != null ? hovered.GetComponentInParent<HandTarget>() : null;
+            if (target == null || !target.enabled)
+                return;
+
+            m_Contact = true;
+
+            // 잠깐 끊겼다가 같은 대상으로 돌아오면 이어서 채운다.
+            if (target == m_Target)
+                return;
+
+            End();
+            m_Contact = true;
+            m_Target = target;
+
+            if (m_ViewUI != null)
+                m_ViewUI.ShowContectMsg(target);
+        }
+
         void Update()
         {
             if (m_Target is null)
                 return;
 
-            if (m_Target == null || Time.time - m_LastContactTime > k_ReleaseDelay)
+            if (m_Target == null || (!m_Contact && Time.time - m_ReleaseTime > k_ReleaseDelay))
             {
                 End();
                 return;
             }
 
             if (m_Ring != null)
-                m_Ring.Follow(transform.position);
+                m_Ring.Follow(m_Ring.transform.parent.position);
 
             // 한 번 실행하면 손을 뗄 때까지 다시 실행하지 않는다.
             if (m_Done)
@@ -67,40 +96,10 @@ namespace YHI
             if (progress >= 1f)
             {
                 m_Done = true;
-                Done();
-                m_Target.onInteract.Invoke();
+                if (m_ViewUI != null)
+                    m_ViewUI.ShowDoneMsg(m_Target);
+                m_Target.OnInteract.Invoke();
             }
-        }
-
-        protected void Contact(Collider other)
-        {
-            if (!enabled || !other.CompareTag(m_TargetTag))
-                return;
-
-            var target = other.GetComponentInParent<HandTarget>();
-            if (target == null || !target.enabled)
-                return;
-
-            if (m_Target is null)
-                Begin(target);
-
-            if (target == m_Target)
-                m_LastContactTime = Time.time;
-        }
-
-        void Begin(HandTarget target)
-        {
-            m_Target = target;
-
-            // ui에 보여주는 코드. 타겟을 넘기니 텍스트도 ui가 탐색 후 표시함.
-            if (m_ViewUI != null)
-                m_ViewUI.ShowContectMsg(target);
-        }
-
-        void Done()
-        {
-            if (m_ViewUI != null)
-                m_ViewUI.ShowDoneMsg(m_Target);
         }
 
         void End()
@@ -112,6 +111,7 @@ namespace YHI
                 m_Ring.Hide();
 
             m_Target = null;
+            m_Contact = false;
             m_HeldTime = 0f;
             m_Done = false;
         }

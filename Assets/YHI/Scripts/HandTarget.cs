@@ -8,20 +8,10 @@ namespace YHI
     /// </summary>
     public class HandTarget : MonoBehaviour
     {
-        [SerializeField]
-        [TextArea]
-        [Tooltip("손이 닿거나 가리키는 동안 시야 UI에 표시할 내용.")]
-        string m_ViewText;
-        [SerializeField]
-        [TextArea]
-        [Tooltip("완료 후에 표시할 내용")]
-        string m_DoneText;
+        [SerializeField]InteractionSO interactionSO;
+        public string doneText => interactionSO.doneText;
+        public string viewText => interactionSO.viewText;
 
-        [SerializeField]
-        UnityEvent m_OnInteract = new UnityEvent();
-
-        public string viewText => m_ViewText;
-        public string doneTest => m_DoneText;
-        public UnityEvent onInteract => m_OnInteract;
+        [SerializeField] public UnityEvent OnInteract = new UnityEvent();
     }
 }

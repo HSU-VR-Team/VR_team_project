@@ -11,6 +11,7 @@ namespace YHI
         [SerializeField]InteractionSO interactionSO;
         public string doneText => interactionSO.doneText;
         public string viewText => interactionSO.viewText;
+        public Action action => interactionSO.action;
 
         [SerializeField] public UnityEvent OnInteract = new UnityEvent();
     }

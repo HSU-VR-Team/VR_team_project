@@ -9,5 +9,7 @@ namespace YHI{
         [SerializeField][TextArea]
         [Tooltip("완료 후에 표시할 내용")]
         public string doneText;
+        [Tooltip("완료하면 스테이지 매니저에 보낼 액션.")]
+        public Action action;
     }
 }

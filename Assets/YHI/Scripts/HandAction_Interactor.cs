@@ -23,6 +23,7 @@ namespace YHI
         [Tooltip("진행을 보여 줄 링. 비워 두면 자식에서 찾는다.")]
         ProgressRing m_Ring;
         ViewUI m_ViewUI;
+        StageManager m_StageManager;
         HandTarget m_Target;
         bool m_Contact;
         float m_ReleaseTime;
@@ -32,6 +33,7 @@ namespace YHI
         void Start()
         {
             m_ViewUI = FindAnyObjectByType<ViewUI>();
+            m_StageManager = FindAnyObjectByType<StageManager>();
             m_Ring = m_Ring == null ? GetComponentInChildren<ProgressRing>() : m_Ring;
         }
 
@@ -98,6 +100,11 @@ namespace YHI
                 m_Done = true;
                 if (m_ViewUI != null)
                     m_ViewUI.ShowDoneMsg(m_Target);
+
+                // 스테이지 매니저가 없는 테스트 씬에서는 보내지 않는다.
+                if (m_StageManager != null)
+                    m_StageManager.RecordAction(m_Target.action);
+
                 m_Target.OnInteract.Invoke();
             }
         }

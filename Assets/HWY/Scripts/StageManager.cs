@@ -60,6 +60,13 @@ public sealed class StageManager : MonoBehaviour
 
     public bool NotifyAedArrived() => IsRunning && score.RecordAedArrival(ElapsedSeconds);
 
+    [ContextMenu("Test End Stage")]
+    private void TestEndStage()
+    {
+        if (EndStage())
+            Debug.Log($"스테이지 종료: {LastResult.Total}점, 누락 {LastResult.MissingActions}개, 순서 오류 {LastResult.OrderErrors}개", this);
+    }
+
     public bool EndStage()
     {
         if (!IsRunning)

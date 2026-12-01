@@ -40,7 +40,9 @@ public sealed class StageManager : MonoBehaviour
         if (!IsRunning || (action == Action.CheckBreathing && mental != MentalResult.Unconscious)
             || !score.Record(action, ElapsedSeconds))
             return false;
-
+        //희일 추가.
+        Debug.Log($"Action recorded: {action}");
+        
         if (action == Action.CheckResponse)
             mental = scenarioMental;
         else if (action == Action.CheckBreathing)

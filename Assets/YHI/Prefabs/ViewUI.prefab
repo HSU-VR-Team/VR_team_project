@@ -229,4 +229,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::YHI.ViewUI
   m_Text: {fileID: 4303783746238280439}
-  m_Offset: {x: 0, y: 0.3, z: 0.8}
+  m_Offset: {x: 0, y: 0, z: 0.8}

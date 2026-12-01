@@ -54,6 +54,6 @@ public class Numpad : MonoBehaviour
         if(callNumber.Length>8)
             displayText = displayText.Insert(8,"-");
 
-        numDisplay.text = displayText;
+        numDisplay.text = $"<mark=#80808080>{displayText}</mark>";
     }
 }

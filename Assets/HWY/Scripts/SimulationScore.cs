@@ -10,7 +10,9 @@ public enum Action
     CheckBreathing, // 호흡 확인
     StartChestCompressions, // 비정상 호흡이면 가슴압박 시작
     UseAed, // AED 사용
-    Shake // 환자를 흔드는 잘못된 행동
+    Shake, // 환자를 흔드는 잘못된 행동
+    //희일 추가. 위치(주소) 확인. 채점 대상은 아님. 에셋에 숫자로 저장되므로 맨 뒤에 추가.
+    CheckLocation
 }
 
 public enum MentalResult
@@ -64,6 +66,9 @@ public sealed class SimulationScore
         completedAt.Add(action, elapsedSeconds);
         return true;
     } // 행동과 완료 시각을 저장하고, 저장에 성공했는지 반환한다.
+
+    //희일 추가. 이미 기록된 행동인지 조회.
+    public bool IsRecorded(Action action) => completedAt.ContainsKey(action);
 
     public ScoreResult Evaluate(MentalResult mental, BreathingResult breathing)
     {

@@ -1,18 +1,17 @@
 using Oculus.Interaction;
+using Oculus.Interaction.HandGrab;
 using UnityEngine;
 
 namespace YHI
 {
     /// <summary>
-    /// 손. 가리키거나 댄 <see cref="HandTarget"/>과 상호작용한다. 래퍼 이벤트가 호출한다.
+    /// 손. 가리키거나 대거나 잡은 <see cref="HandTarget"/>과 상호작용한다.
+    /// 래퍼 이벤트 없이, 씬의 인터랙터를 직접 찾아 매 프레임 무엇을 대고 있는지 확인한다.
     /// </summary>
     public class HandAction_Interactor : MonoBehaviour
     {
         // 손이 떨려 접촉이 잠깐 끊겨도 유지하는 시간(초).
         const float k_ReleaseDelay = 0.15f;
-
-        [SerializeField] RayInteractor m_Ray;
-        [SerializeField] TouchHandGrabInteractor m_Touch;
 
         [SerializeField]
         [Min(0f)]
@@ -25,16 +24,28 @@ namespace YHI
         ViewUI m_ViewUI;
         StageManager m_StageManager;
         HandTarget m_Target;
-        bool m_Contact;
-        float m_ReleaseTime;
+        float m_LastSeenTime;
         float m_HeldTime;
         bool m_Done;
+
+        // 양손 인터랙터. 꺼져 있는 것도 포함해 시작할 때 한 번 찾는다.
+        RayInteractor[] m_Rays;
+        TouchHandGrabInteractor[] m_Touches;
+        HandGrabInteractor[] m_Grabs;
+        DistanceHandGrabInteractor[] m_DistanceGrabs;
+
+        public System.Action<HandTarget> OnActionDone;
 
         void Start()
         {
             m_ViewUI = FindAnyObjectByType<ViewUI>();
             m_StageManager = FindAnyObjectByType<StageManager>();
             m_Ring = m_Ring == null ? GetComponentInChildren<ProgressRing>() : m_Ring;
+
+            m_Rays = FindObjectsByType<RayInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            m_Touches = FindObjectsByType<TouchHandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            m_Grabs = FindObjectsByType<HandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            m_DistanceGrabs = FindObjectsByType<DistanceHandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         }
 
         void OnDisable()
@@ -42,51 +53,52 @@ namespace YHI
             End();
         }
 
-        public void BeginRay() => Begin(m_Ray.Interactable);
-        public void BeginTouch() => Begin(m_Touch.Interactable);
-
-        public void Release()
+        // 지금 손이 대고 있는 대상. 잡기는 실제로 집었을 때, 가리키기·닿기는 Hover 중일 때.
+        HandTarget FindCurrent()
         {
-            m_Contact = false;
-            m_ReleaseTime = Time.time;
+            foreach (var i in m_Grabs)
+                if (TargetOf(i.SelectedInteractable) is HandTarget t) return t;
+            foreach (var i in m_DistanceGrabs)
+                if (TargetOf(i.SelectedInteractable) is HandTarget t) return t;
+            foreach (var i in m_Touches)
+                if (TargetOf(i.Interactable) is HandTarget t) return t;
+            foreach (var i in m_Rays)
+                if (TargetOf(i.Interactable) is HandTarget t) return t;
+            return null;
         }
 
-        void Begin(Component hovered)
+        static HandTarget TargetOf(Component interactable)
         {
-            var target = hovered != null ? hovered.GetComponentInParent<HandTarget>() : null;
-            if (target == null || !target.enabled)
-                return;
-
-            m_Contact = true;
-
-            // 잠깐 끊겼다가 같은 대상으로 돌아오면 이어서 채운다.
-            if (target == m_Target)
-                return;
-
-            End();
-            m_Contact = true;
-            m_Target = target;
-
-            if (m_ViewUI != null)
-                m_ViewUI.ShowContectMsg(target);
+            var target = interactable != null ? interactable.GetComponentInParent<HandTarget>() : null;
+            return target != null && target.enabled ? target : null;
         }
 
         void Update()
         {
-            if (m_Target is null)
-                return;
+            var current = FindCurrent();
 
-            if (m_Target == null || (!m_Contact && Time.time - m_ReleaseTime > k_ReleaseDelay))
+            if (current != null)
+            {
+                m_LastSeenTime = Time.time;
+
+                // 다른 부위로 손을 옮기면 새로 시작한다.
+                if (current != m_Target)
+                    Begin(current);
+            }
+            else if (m_Target != null && Time.time - m_LastSeenTime > k_ReleaseDelay)
             {
                 End();
-                return;
             }
+
+            if (m_Target == null)
+                return;
 
             if (m_Ring != null)
                 m_Ring.Follow(m_Ring.transform.parent.position);
 
             // 한 번 실행하면 손을 뗄 때까지 다시 실행하지 않는다.
-            if (m_Done)
+            // 잠깐 끊긴 동안(current == null)은 채우지 않고 기다린다.
+            if (m_Done || current == null)
                 return;
 
             m_HeldTime += Time.deltaTime;
@@ -102,11 +114,21 @@ namespace YHI
                     m_ViewUI.ShowDoneMsg(m_Target);
 
                 // 스테이지 매니저가 없는 테스트 씬에서는 보내지 않는다.
-                if (m_StageManager != null)
+                if (m_StageManager != null && m_Target.recordAction)
                     m_StageManager.RecordAction(m_Target.action);
 
                 m_Target.OnInteract.Invoke();
+                OnActionDone?.Invoke(m_Target);
             }
+        }
+
+        void Begin(HandTarget target)
+        {
+            End();
+            m_Target = target;
+
+            if (m_ViewUI != null)
+                m_ViewUI.ShowContectMsg(target);
         }
 
         void End()
@@ -118,7 +140,6 @@ namespace YHI
                 m_Ring.Hide();
 
             m_Target = null;
-            m_Contact = false;
             m_HeldTime = 0f;
             m_Done = false;
         }

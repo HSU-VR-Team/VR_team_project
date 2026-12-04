@@ -11,5 +11,7 @@ namespace YHI{
         public string doneText;
         [Tooltip("완료하면 스테이지 매니저에 보낼 액션.")]
         public Action action;
+        [Tooltip("끄면 완료해도 액션을 기록하지 않는다. 핸드폰처럼 다른 곳에서 기록할 때.")]
+        public bool recordAction = true;
     }
 }

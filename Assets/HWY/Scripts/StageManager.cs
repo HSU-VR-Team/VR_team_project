@@ -50,6 +50,9 @@ public sealed class StageManager : MonoBehaviour
         return true;
     }
 
+    //희일 추가. 퀘스트 진행 중 이미 한 행동인지 조회.
+    public bool HasDone(Action action) => score != null && score.IsRecorded(action);
+
     public MentalResult CheckResponse()
     {
         return Mental;

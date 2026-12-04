@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 namespace YHI
 {
@@ -5,6 +6,14 @@ namespace YHI
     {
         public static QuestManager instance;
         public bool OnQuest{get; private set;}
+        public QuestSO questSO;
+        // 핸드폰에 연결된 UI를 가져와서 메시지 표시해야함.
+        private QuestUI questUI;
+        // 핸드폰 상호작용(통화) 내용은 시야 UI에 표시.
+        private ViewUI viewUI;
+        // 이미 한 행동 조회용. 테스트 씬에 없으면 자동 완료만 건너뛴다.
+        private StageManager stageManager;
+        public bool QuestComplete{get; private set;}
 
         private void Awake()
         {
@@ -15,18 +24,52 @@ namespace YHI
                 return;
             }
             instance = this;
+
+            
+        }
+
+        void Start()
+        {
+            questUI = FindAnyObjectByType<QuestUI>();
+            viewUI = FindAnyObjectByType<ViewUI>();
+            stageManager = FindAnyObjectByType<StageManager>();
+
+
+            hand.OnActionDone += (target) =>
+            {
+                if(OnQuest && target.action == questSO.quests[currentLineIndex].action)
+                {
+                    currentLineIndex++;
+                    StartCoroutine(WaitForAction());
+                }
+            };
         }
 
         // 호출될 메서드
         public void CallTo(string callNumber)
         {
-            // 일단은 조건없이 해보자.
-            // switch (callNumber)
-            // {
-            //     case "119":
-
-            //     default:
-            // } 
+            if(callNumber == "119")
+            {
+                viewUI.ShowContectMsg("119 호출");
+                Debug.Log("119 호출");
+                // 119 신고와 AED 요청은 같은 통화에서 기록한다(SimulationScore 채점 규칙).
+                if (stageManager != null)
+                {
+                    stageManager.RecordAction(Action.Call119);
+                    stageManager.RecordAction(Action.RequestAed);
+                }
+            }
+            else if(callNumber == "112")
+            {
+                viewUI.ShowContectMsg("112 호출");
+                Debug.Log("112 호출");
+            }
+            else
+            {
+                viewUI.ShowContectMsg("잘못된 번호 호출");
+                Debug.Log("잘못된 번호 호출");
+                return;
+            }
             StartQuest();
             
         }
@@ -36,7 +79,52 @@ namespace YHI
         {
             // 통화 대사-> 해당 행동 수행확인(스테이지 매니져로부터 가져옴?)
             Debug.Log("퀘스트 시작");
+            OnQuest = true;
+            QuestComplete = false;
+            currentLineIndex = 0;
+            StartCoroutine(WaitForAction());
         }
+        public void DoneQuest()
+        {
+            OnQuest = false;
+            QuestComplete = true;
+            questUI.ShowQuestMessage("조치 완료");
+            // 퀘스트 완료 = 스테이지 종료. 결과는 StageManager.LastResult에 남는다.
+            if (stageManager != null)
+                stageManager.EndStage();
+        }
+        [SerializeField] private HandAction_Interactor hand;
+        private int currentLineIndex = 0;
+        
+        private IEnumerator WaitForAction()
+        {
+            // 퀘스트 전에 이미 한 행동은 자동 완료.
+            while(stageManager != null && currentLineIndex < questSO.quests.Length
+                && stageManager.HasDone(questSO.quests[currentLineIndex].action))
+                currentLineIndex++;
+
+            if(currentLineIndex >= questSO.quests.Length)
+            {
+                DoneQuest();
+                yield break;
+            }
+            // 이번 라인 완료.
+            // 완료 효과.
+            questUI.DoneEffect();
+            yield return new WaitForSeconds(0.5f);
+
+            // AED 사용 단계를 안내할 때 AED가 도착한 것으로 본다. 도착 전 UseAed는 기록되지 않는다.
+            if (stageManager != null && questSO.quests[currentLineIndex].action == Action.UseAed)
+                stageManager.NotifyAedArrived();
+
+            // 다음 라인 표시
+            questUI.ShowQuestMessage(questSO.quests[currentLineIndex].questDescription);         
+        }
+
+
+        
+
+
     }
     
 }

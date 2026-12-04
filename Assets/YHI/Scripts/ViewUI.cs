@@ -33,12 +33,18 @@ namespace YHI
             var cameraTransform = mainCamera.transform;
             transform.SetPositionAndRotation(cameraTransform.TransformPoint(m_Offset), cameraTransform.rotation);
         }
+        public void ShowContectMsg(string msg)
+        {
+            // 퀘스트 안내처럼 대상 없는 내용은 손을 떼도 지우지 않는다.
+            m_Target = null;
+            m_Text.text = msg;
+            GetComponent<Canvas>().enabled = !string.IsNullOrEmpty(msg);
+        }
 
         public void ShowContectMsg(HandTarget target)
         {
+            ShowContectMsg(target.viewText);
             m_Target = target;
-            m_Text.text = target.viewText;
-            GetComponent<Canvas>().enabled = !string.IsNullOrEmpty(target.viewText);
         }
         public void ShowDoneMsg(HandTarget target)
         {
@@ -46,9 +52,8 @@ namespace YHI
             if (string.IsNullOrEmpty(target.doneText))
                 return;
 
+            ShowContectMsg(target.doneText);
             m_Target = target;
-            m_Text.text = target.doneText;
-            GetComponent<Canvas>().enabled = true;
         }
         public void Hide(HandTarget target)
         {

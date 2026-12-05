@@ -13,6 +13,7 @@ namespace YHI
         public string viewText => interactionSO.viewText;
         public Action action => interactionSO.action;
         public bool recordAction => interactionSO.recordAction;
+        public bool onlyOnQuestStep => interactionSO.onlyOnQuestStep;
 
         [SerializeField] public UnityEvent OnInteract = new UnityEvent();
     }

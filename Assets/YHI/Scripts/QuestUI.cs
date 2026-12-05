@@ -1,41 +1,43 @@
-using TMPro;
+using UnityEngine.UI;
 using UnityEngine;
 
 /// <summary>
-/// 퀘스트 안내. 핸드폰 위에 떠서 항상 카메라 쪽으로 정면을 보인다.
+/// 퀘스트 안내. 시야 UI처럼 카메라 앞을 따라다닌다. 기본 위치는 시야 왼쪽 위.
 /// </summary>
 public class QuestUI : MonoBehaviour
 {
     [SerializeField]
-    [Tooltip("따라갈 핸드폰. 비워 두면 부모를 따라간다.")]
-    Transform phone;
+    [Tooltip("카메라 기준 위치(m). 시야 UI와 겹치지 않게 둔다.")]
+    Vector3 offset = new Vector3(-0.3f, 0.2f, 0.8f);
 
-    [SerializeField]
-    [Tooltip("핸드폰에서 월드 위쪽으로 띄울 거리(m).")]
-    float height = 0.1f;
+    private Text m_QuestText;
 
-    private TextMeshProUGUI questText;
-    void Start()
+    // 꺼진 채로 시작해 Start가 아직 안 불렸어도 쓸 수 있게 처음 쓸 때 찾는다.
+    Text questText
     {
-        questText = GetComponentInChildren<TextMeshProUGUI>();
-        phone = phone == null ? transform.parent : phone;
+        get
+        {
+            if (m_QuestText == null)
+                m_QuestText = GetComponentInChildren<Text>(true);
+            return m_QuestText;
+        }
     }
 
     void LateUpdate()
     {
         var mainCamera = Camera.main;
-        if (phone == null || mainCamera == null)
+        if (mainCamera == null)
             return;
 
-        transform.position = phone.position + Vector3.up * height;
-        // UI는 뒤에서 앞으로 볼 때 정면이 보이므로 카메라 반대 방향을 바라보게 한다.
-        transform.rotation = Quaternion.LookRotation(transform.position - mainCamera.transform.position);
+        var cameraTransform = mainCamera.transform;
+        transform.SetPositionAndRotation(cameraTransform.TransformPoint(offset), cameraTransform.rotation);
     }
 
     public void ShowQuestMessage(string message)
     {
         // 메시지를 표시하는 로직을 구현합니다.
         Debug.Log($"Quest Message: {message}");
+        gameObject.SetActive(true);
         questText.color = Color.white;
         questText.text = message;
     }

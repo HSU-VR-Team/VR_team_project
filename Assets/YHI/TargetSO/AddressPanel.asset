@@ -15,3 +15,5 @@ MonoBehaviour:
   viewText: "[\uC784\uC2DC\uC8FC\uC18C\uD14D\uC2A4\uD2B8]"
   doneText: 
   action: 7
+  recordAction: 1
+  onlyOnQuestStep: 1

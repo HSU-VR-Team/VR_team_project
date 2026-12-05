@@ -32,7 +32,6 @@ namespace YHI
         RayInteractor[] m_Rays;
         TouchHandGrabInteractor[] m_Touches;
         HandGrabInteractor[] m_Grabs;
-        DistanceHandGrabInteractor[] m_DistanceGrabs;
 
         public System.Action<HandTarget> OnActionDone;
 
@@ -44,21 +43,18 @@ namespace YHI
 
             m_Rays = FindObjectsByType<RayInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             m_Touches = FindObjectsByType<TouchHandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            m_Grabs = FindObjectsByType<HandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            m_DistanceGrabs = FindObjectsByType<DistanceHandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        }
+            m_Grabs = FindObjectsByType<HandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);        }
 
         void OnDisable()
         {
             End();
         }
 
-        // 지금 손이 대고 있는 대상. 잡기는 실제로 집었을 때, 가리키기·닿기는 Hover 중일 때.
+        // 지금 손이 대고 있는 대상. 잡기는 손으로 직접 쥐었을 때, 가리키기·닿기는 Hover 중일 때.
+        // 멀리서 가져오기(DistanceHandGrab)는 물건을 손으로 가져올 뿐이라 세지 않는다.
         HandTarget FindCurrent()
         {
             foreach (var i in m_Grabs)
-                if (TargetOf(i.SelectedInteractable) is HandTarget t) return t;
-            foreach (var i in m_DistanceGrabs)
                 if (TargetOf(i.SelectedInteractable) is HandTarget t) return t;
             foreach (var i in m_Touches)
                 if (TargetOf(i.Interactable) is HandTarget t) return t;
@@ -70,7 +66,14 @@ namespace YHI
         static HandTarget TargetOf(Component interactable)
         {
             var target = interactable != null ? interactable.GetComponentInParent<HandTarget>() : null;
-            return target != null && target.enabled ? target : null;
+            if (target == null || !target.enabled)
+                return null;
+
+            // 퀘스트 차례에만 반응하는 대상은 그 차례가 아니면 없는 것으로 본다.
+            if (target.onlyOnQuestStep && (QuestManager.instance == null || !QuestManager.instance.IsCurrentStep(target.action)))
+                return null;
+
+            return target;
         }
 
         void Update()
@@ -110,6 +113,10 @@ namespace YHI
             if (progress >= 1f)
             {
                 m_Done = true;
+
+                // 다 차면 링은 숨긴다. 완료는 시야 UI 메시지로 알린다.
+                if (m_Ring != null)
+                    m_Ring.Hide();
                 if (m_ViewUI != null)
                     m_ViewUI.ShowDoneMsg(m_Target);
 

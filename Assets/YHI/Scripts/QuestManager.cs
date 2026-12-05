@@ -8,12 +8,17 @@ namespace YHI
         public bool OnQuest{get; private set;}
         public QuestSO questSO;
         // 핸드폰에 연결된 UI를 가져와서 메시지 표시해야함.
-        private QuestUI questUI;
+        [SerializeField] private QuestUI questUI;
         // 핸드폰 상호작용(통화) 내용은 시야 UI에 표시.
-        private ViewUI viewUI;
+        [SerializeField] private ViewUI viewUI;
         // 이미 한 행동 조회용. 테스트 씬에 없으면 자동 완료만 건너뛴다.
-        private StageManager stageManager;
+        [SerializeField] private StageManager stageManager;
         public bool QuestComplete{get; private set;}
+
+        // 지금 퀘스트에서 이 행동을 할 차례인지.
+        public bool IsCurrentStep(Action action) =>
+            OnQuest && currentLineIndex < questSO.quests.Length
+            && questSO.quests[currentLineIndex].action == action;
 
         private void Awake()
         {
@@ -30,7 +35,8 @@ namespace YHI
 
         void Start()
         {
-            questUI = FindAnyObjectByType<QuestUI>();
+            // 퀘스트 전에는 꺼 두므로 꺼진 것까지 찾는다.
+            questUI = FindAnyObjectByType<QuestUI>(FindObjectsInactive.Include);
             viewUI = FindAnyObjectByType<ViewUI>();
             stageManager = FindAnyObjectByType<StageManager>();
 
@@ -57,6 +63,8 @@ namespace YHI
                 {
                     stageManager.RecordAction(Action.Call119);
                     stageManager.RecordAction(Action.RequestAed);
+
+                    questUI.gameObject.SetActive(true);
                 }
             }
             else if(callNumber == "112")

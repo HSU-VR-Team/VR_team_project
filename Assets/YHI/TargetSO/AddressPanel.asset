@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d7fe3a780c43fa4abebcb8e13f455da, type: 3}
   m_Name: AddressPanel
   m_EditorClassIdentifier: Assembly-CSharp::YHI.InteractionSO
-  viewText: "[\uC784\uC2DC\uC8FC\uC18C\uD14D\uC2A4\uD2B8]"
-  doneText: 
+  viewText: "[\uD45C\uC9C0\uD310 \uC77D\uB294\uC911]"
+  doneText: "\uC804\uB2EC \uC644\uB8CC"
   action: 7
   recordAction: 1
   onlyOnQuestStep: 1

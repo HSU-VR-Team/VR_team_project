@@ -35,10 +35,11 @@ namespace YHI
 
         void Start()
         {
-            // 퀘스트 전에는 꺼 두므로 꺼진 것까지 찾는다.
-            questUI = FindAnyObjectByType<QuestUI>(FindObjectsInactive.Include);
-            viewUI = FindAnyObjectByType<ViewUI>();
-            stageManager = FindAnyObjectByType<StageManager>();
+            // 인스펙터에 연결한 게 있으면 그대로 쓰고, 비어 있을 때만 찾는다.
+            // 퀘스트 UI는 퀘스트 전에 꺼 두므로 꺼진 것까지 찾는다.
+            if (questUI == null) questUI = FindAnyObjectByType<QuestUI>(FindObjectsInactive.Include);
+            if (viewUI == null) viewUI = FindAnyObjectByType<ViewUI>();
+            if (stageManager == null) stageManager = FindAnyObjectByType<StageManager>();
 
 
             hand.OnActionDone += (target) =>
@@ -109,7 +110,11 @@ namespace YHI
             // 퀘스트 전에 이미 한 행동은 자동 완료.
             while(stageManager != null && currentLineIndex < questSO.quests.Length
                 && stageManager.HasDone(questSO.quests[currentLineIndex].action))
+            {
+                questUI.ShowQuestMessage("이미 조치함. 다음단계로 넘어감.");
+                yield return new WaitForSeconds(0.5f);
                 currentLineIndex++;
+            }
 
             if(currentLineIndex >= questSO.quests.Length)
             {

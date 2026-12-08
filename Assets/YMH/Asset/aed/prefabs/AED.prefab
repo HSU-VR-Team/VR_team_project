@@ -527,7 +527,7 @@ GameObject:
   m_Component:
   - component: {fileID: 230100389489083564}
   m_Layer: 0
-  m_Name: "\uC2EC\uC7A5\uCDA9\uACA9\uAE30"
+  m_Name: AED
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

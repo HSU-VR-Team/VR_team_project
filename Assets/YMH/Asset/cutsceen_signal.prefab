@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2476137476040340181}
   - component: {fileID: 1512427716687579079}
   - component: {fileID: 830452678025653232}
-  - component: {fileID: 6602695803571865852}
+  - component: {fileID: 2425316222562254348}
   m_Layer: 0
   m_Name: cutsceen_signal
   m_TagString: Untagged
@@ -93,7 +93,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::cutsceen_signal
   anim: {fileID: 0}
   middle_age: {fileID: 0}
---- !u!95 &6602695803571865852
+--- !u!95 &2425316222562254348
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0

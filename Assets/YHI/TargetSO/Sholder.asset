@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: Sholder
   m_EditorClassIdentifier: Assembly-CSharp::YHI.InteractionSO
   viewText: "\uC758\uC2DD\uC744 \uD655\uC778\uD558\uB294 \uC911..."
-  doneText: "\uD655\uC778 \uC644\uB8CC."
+  doneText: "\uC758\uC2DD\uC774 \uC5C6\uC2B5\uB2C8"
   action: 0
+  recordAction: 1
+  onlyOnQuestStep: 0

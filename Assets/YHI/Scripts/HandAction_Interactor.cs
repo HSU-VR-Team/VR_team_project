@@ -32,6 +32,7 @@ namespace YHI
         RayInteractor[] m_Rays;
         TouchHandGrabInteractor[] m_Touches;
         HandGrabInteractor[] m_Grabs;
+        DistanceHandGrabInteractor[] m_DistanceGrabs;
 
         public System.Action<HandTarget> OnActionDone;
 
@@ -43,7 +44,9 @@ namespace YHI
 
             m_Rays = FindObjectsByType<RayInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             m_Touches = FindObjectsByType<TouchHandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            m_Grabs = FindObjectsByType<HandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);        }
+            m_Grabs = FindObjectsByType<HandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            m_DistanceGrabs = FindObjectsByType<DistanceHandGrabInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        }
 
         void OnDisable()
         {
@@ -51,16 +54,33 @@ namespace YHI
         }
 
         // 지금 손이 대고 있는 대상. 잡기는 손으로 직접 쥐었을 때, 가리키기·닿기는 Hover 중일 때.
-        // 멀리서 가져오기(DistanceHandGrab)는 물건을 손으로 가져올 뿐이라 세지 않는다.
+        // 멀리서 가져오기(DistanceHandGrab)는 물건이 손에 도착한 뒤부터 센다. 날아오는 동안은 세지 않는다.
+        // 상호작용 중이면 그 대상만 본다. 손을 뗄 때까지 다른 대상은 받지 않는다.
         HandTarget FindCurrent()
         {
+            HandTarget first = null;
             foreach (var i in m_Grabs)
-                if (TargetOf(i.SelectedInteractable) is HandTarget t) return t;
+                if (IsCurrent(TargetOf(i.SelectedInteractable), ref first)) return m_Target;
+            foreach (var i in m_DistanceGrabs)
+                if (i.Movement != null && i.Movement.Stopped
+                    && IsCurrent(TargetOf(i.SelectedInteractable), ref first)) return m_Target;
             foreach (var i in m_Touches)
-                if (TargetOf(i.Interactable) is HandTarget t) return t;
+                if (IsCurrent(TargetOf(i.Interactable), ref first)) return m_Target;
             foreach (var i in m_Rays)
-                if (TargetOf(i.Interactable) is HandTarget t) return t;
-            return null;
+                if (IsCurrent(TargetOf(i.Interactable), ref first)) return m_Target;
+            return m_Target != null ? null : first;
+        }
+
+        // 지금 상호작용 중인 대상이면 true. 아니면 처음 찾은 대상만 기억해 둔다.
+        bool IsCurrent(HandTarget target, ref HandTarget first)
+        {
+            if (target == null)
+                return false;
+            if (target == m_Target)
+                return true;
+            if (first == null)
+                first = target;
+            return false;
         }
 
         static HandTarget TargetOf(Component interactable)
@@ -84,7 +104,7 @@ namespace YHI
             {
                 m_LastSeenTime = Time.time;
 
-                // 다른 부위로 손을 옮기면 새로 시작한다.
+                // 상호작용 중이 아닐 때만 새 대상으로 시작한다.
                 if (current != m_Target)
                     Begin(current);
             }
@@ -95,9 +115,6 @@ namespace YHI
 
             if (m_Target == null)
                 return;
-
-            if (m_Ring != null)
-                m_Ring.Follow(m_Ring.transform.parent.position);
 
             // 한 번 실행하면 손을 뗄 때까지 다시 실행하지 않는다.
             // 잠깐 끊긴 동안(current == null)은 채우지 않고 기다린다.

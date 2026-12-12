@@ -18,6 +18,8 @@ public sealed class ScoreResultUI : MonoBehaviour
 
     private void Awake()
     {
+        if (resultCanvas == null && resultText == null)
+            CreateDefaultCanvas();
         if (resultCanvas == null)
             resultCanvas = GetComponent<Canvas>();
         if (resultText == null)
@@ -26,6 +28,72 @@ public sealed class ScoreResultUI : MonoBehaviour
             background.color = new Color(0.2f, 0.2f, 0.2f, 0.7f);
         if (resultCanvas != null)
             resultCanvas.enabled = false;
+    }
+
+    private void LateUpdate()
+    {
+        if (resultCanvas == null || !resultCanvas.enabled || resultCanvas.renderMode != RenderMode.WorldSpace)
+            return;
+        Camera camera = Camera.main;
+        if (camera == null)
+            return;
+        resultCanvas.transform.SetPositionAndRotation(
+            camera.transform.TransformPoint(new Vector3(0f, 0f, 1.2f)), camera.transform.rotation);
+    }
+
+    private void CreateDefaultCanvas()
+    {
+        var canvasObject = new GameObject("Score Result Canvas", typeof(RectTransform), typeof(Canvas));
+        canvasObject.transform.SetParent(transform, false);
+        resultCanvas = canvasObject.GetComponent<Canvas>();
+        resultCanvas.renderMode = RenderMode.WorldSpace;
+        var canvasRect = canvasObject.GetComponent<RectTransform>();
+        canvasRect.sizeDelta = new Vector2(800f, 600f);
+        canvasRect.localScale = Vector3.one * 0.0015f;
+
+        var panelObject = new GameObject("Gray Background", typeof(RectTransform), typeof(Image));
+        panelObject.transform.SetParent(canvasObject.transform, false);
+        var panelRect = panelObject.GetComponent<RectTransform>();
+        panelRect.anchorMin = Vector2.zero;
+        panelRect.anchorMax = Vector2.one;
+        panelRect.offsetMin = Vector2.zero;
+        panelRect.offsetMax = Vector2.zero;
+        background = panelObject.GetComponent<Image>();
+
+        var textObject = new GameObject("Score Lines", typeof(RectTransform), typeof(Text));
+        textObject.transform.SetParent(panelObject.transform, false);
+        var textRect = textObject.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(35f, 25f);
+        textRect.offsetMax = new Vector2(-35f, -25f);
+        resultText = textObject.GetComponent<Text>();
+        resultText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        resultText.fontSize = 32;
+        resultText.color = Color.white;
+        resultText.alignment = TextAnchor.UpperLeft;
+        resultText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        resultText.verticalOverflow = VerticalWrapMode.Overflow;
+    }
+
+    [ContextMenu("Test Show Score Result")]
+    private void TestShowScoreResult()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning("점수판 테스트는 Play 모드에서 실행하세요.", this);
+            return;
+        }
+
+        var sample = new SimulationScore(true);
+        sample.Record(Action.CheckResponse, 1f);
+        sample.Record(Action.CheckBreathing, 2f);
+        sample.Record(Action.Call119, 3f);
+        sample.Record(Action.RequestAed, 3f);
+        sample.Record(Action.StartChestCompressions, 60f);
+        sample.RecordAedArrival(90f);
+        sample.Record(Action.UseAed, 100f);
+        ShowResult(sample.Evaluate(MentalResult.Unconscious, BreathingResult.Abnormal));
     }
 
     private void OnEnable()

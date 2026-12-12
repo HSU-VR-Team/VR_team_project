@@ -19721,6 +19721,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1512731486}
   - component: {fileID: 1512731485}
+  - component: {fileID: 1512731487}
   m_Layer: 0
   m_Name: StageManager
   m_TagString: Untagged
@@ -19744,6 +19745,24 @@ MonoBehaviour:
   scenarioMental: 2
   scenarioBreathing: 2
   requiresAed: 0
+--- !u!114 &1512731487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512731484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2cbe362b2a54b4ba2d813ba9389f6ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ScoreResultUI
+  stageManager: {fileID: 1512731485}
+  resultCanvas: {fileID: 0}
+  resultText: {fileID: 0}
+  background: {fileID: 0}
+  stepDelay: 0.6
+  verdictDelay: 0.45
 --- !u!4 &1512731486
 Transform:
   m_ObjectHideFlags: 0

@@ -93,6 +93,7 @@ public sealed class SimulationScore
         int completed = 0;
         int orderErrors = 0;
         var missingActions = new List<Action>();
+        var outOfOrderActions = new List<Action>();
         float lastTime = -1f;
         foreach (Action action in required)
         {
@@ -104,12 +105,16 @@ public sealed class SimulationScore
 
             completed++;
             // 119 신고와 AED 요청은 같은 상호작용에서 기록할 수 있다.
-            if (action == Action.RequestAed
+            bool outOfOrder = action == Action.RequestAed
                 && completedAt.TryGetValue(Action.CheckResponse, out float responseTime)
-                && time < responseTime)
+                && time < responseTime;
+            if (action != Action.RequestAed && time < lastTime)
+                outOfOrder = true;
+            if (outOfOrder)
+            {
                 orderErrors++;
-            else if (action != Action.RequestAed && time < lastTime)
-                orderErrors++;
+                outOfOrderActions.Add(action);
+            }
             if (action != Action.RequestAed)
                 lastTime = Math.Max(lastTime, time);
         }
@@ -140,7 +145,8 @@ public sealed class SimulationScore
         return new ScoreResult(Math.Max(0, Math.Min(100, total - shakePenalty)), actionPoints, orderPoints, timePoints,
             missingActions.Count + missingResults, orderErrors, shakePenalty,
             missingActions.AsReadOnly(), new ReadOnlyDictionary<Action, float>(new Dictionary<Action, float>(completedAt)),
-            mental == MentalResult.Unknown, mental == MentalResult.Unconscious && breathing == BreathingResult.Unknown);
+            mental == MentalResult.Unknown, mental == MentalResult.Unconscious && breathing == BreathingResult.Unknown,
+            required.AsReadOnly(), outOfOrderActions.AsReadOnly());
     }
 }
 
@@ -157,10 +163,13 @@ public readonly struct ScoreResult
     public readonly IReadOnlyDictionary<Action, float> RecordedActions;
     public readonly bool MissingMentalResult;
     public readonly bool MissingBreathingResult;
+    public readonly IReadOnlyList<Action> RequiredActions;
+    public readonly IReadOnlyList<Action> OutOfOrderActions;
 
     public ScoreResult(int total, int actionPoints, int orderPoints, int timePoints, int missingActions, int orderErrors,
         int shakePenalty, IReadOnlyList<Action> missingActionTypes, IReadOnlyDictionary<Action, float> recordedActions,
-        bool missingMentalResult, bool missingBreathingResult)
+        bool missingMentalResult, bool missingBreathingResult,
+        IReadOnlyList<Action> requiredActions, IReadOnlyList<Action> outOfOrderActions)
     {
         Total = total;
         ActionPoints = actionPoints;
@@ -173,5 +182,7 @@ public readonly struct ScoreResult
         RecordedActions = recordedActions;
         MissingMentalResult = missingMentalResult;
         MissingBreathingResult = missingBreathingResult;
+        RequiredActions = requiredActions;
+        OutOfOrderActions = outOfOrderActions;
     }
 }

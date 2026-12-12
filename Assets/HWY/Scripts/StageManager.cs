@@ -2,6 +2,7 @@ using UnityEngine;
 
 public sealed class StageManager : MonoBehaviour
 {
+    public event System.Action<ScoreResult> StageEnded;
     [SerializeField] private GameSessionManager gameSessionManager;
     [SerializeField] private MentalResult scenarioMental = MentalResult.Unconscious;
     [SerializeField] private BreathingResult scenarioBreathing = BreathingResult.Abnormal;
@@ -89,6 +90,7 @@ public sealed class StageManager : MonoBehaviour
         IsRunning = false;
         HasResult = true;
         gameSessionManager.RecordStageResult(LastResult);
+        StageEnded?.Invoke(LastResult);
         return true;
     }
 }

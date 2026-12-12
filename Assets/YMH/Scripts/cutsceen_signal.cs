@@ -29,6 +29,11 @@ public class cutsceen_signal : MonoBehaviour
         aed.SetActive(true);
         phone.SetActive(true);
         playerPosition.position = gamePosition.position;
+        StageManager stageManager = FindFirstObjectByType<StageManager>();
+        if (stageManager != null)
+            stageManager.BeginStage();
+        else
+            Debug.LogError("StageManager가 없어 플레이 시간을 시작할 수 없습니다.", this);
     }
     //구급차 도착 컷씬 후 게임 시작 이벤트 발생
     public void gameover()

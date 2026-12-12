@@ -2,6 +2,7 @@ using UnityEngine;
 
 public sealed class StageManager : MonoBehaviour
 {
+    public event System.Action StageStarted;
     public event System.Action<ScoreResult> StageEnded;
     [SerializeField] private GameSessionManager gameSessionManager;
     [SerializeField] private MentalResult scenarioMental = MentalResult.Unconscious;
@@ -33,6 +34,7 @@ public sealed class StageManager : MonoBehaviour
         startedAt = Time.realtimeSinceStartup;
         IsRunning = true;
         HasResult = false;
+        StageStarted?.Invoke();
         return true;
     }
 

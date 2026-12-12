@@ -127,6 +127,15 @@ public sealed class ScoreResultUI : MonoBehaviour
         revealRoutine = StartCoroutine(Reveal(result));
     }
 
+    public void HideResult()
+    {
+        if (revealRoutine != null)
+            StopCoroutine(revealRoutine);
+        revealRoutine = null;
+        if (resultCanvas != null)
+            resultCanvas.enabled = false;
+    }
+
     private IEnumerator Reveal(ScoreResult result)
     {
         var lines = new StringBuilder();

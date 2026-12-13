@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d7fe3a780c43fa4abebcb8e13f455da, type: 3}
   m_Name: AED
   m_EditorClassIdentifier: Assembly-CSharp::YHI.InteractionSO
-  viewText: "AED\uB97C \uC0AC\uC6A9\uD558\uB294 \uC911"
-  doneText: "\uC5F0\uACB0\uC644\uB8CC"
-  action: 5
-  recordAction: 1
+  viewText: "AED\uB97C \uC5EC\uB294 \uC911"
+  doneText: 
+  action: 8
+  recordAction: 0
+  onlyOnQuestStep: 0

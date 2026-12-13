@@ -44,12 +44,27 @@ namespace YHI
 
             hand.OnActionDone += (target) =>
             {
-                if(OnQuest && target.action == questSO.quests[currentLineIndex].action)
-                {
-                    currentLineIndex++;
-                    StartCoroutine(WaitForAction());
-                }
+                if (IsCurrentStep(target.action))
+                    NextStep();
             };
+        }
+
+        // 손 상호작용이 아닌 곳(AED 패드 등)에서 끝낸 행동. 지금 차례일 때만 기록하고 다음 단계로 넘긴다.
+        public bool CompleteAction(Action action)
+        {
+            if (!IsCurrentStep(action))
+                return false;
+
+            if (stageManager != null)
+                stageManager.RecordAction(action);
+            NextStep();
+            return true;
+        }
+
+        void NextStep()
+        {
+            currentLineIndex++;
+            StartCoroutine(WaitForAction());
         }
 
         // 호출될 메서드
@@ -121,14 +136,15 @@ namespace YHI
                 DoneQuest();
                 yield break;
             }
+            // AED 사용 차례가 되면 AED가 도착한 것으로 본다. 도착 전 UseAed는 기록되지 않는다.
+            // 아래 대기 중에도 이미 차례이므로 대기 전에 알린다.
+            if (stageManager != null && questSO.quests[currentLineIndex].action == Action.UseAed)
+                stageManager.NotifyAedArrived();
+
             // 이번 라인 완료.
             // 완료 효과.
             questUI.DoneEffect();
             yield return new WaitForSeconds(0.5f);
-
-            // AED 사용 단계를 안내할 때 AED가 도착한 것으로 본다. 도착 전 UseAed는 기록되지 않는다.
-            if (stageManager != null && questSO.quests[currentLineIndex].action == Action.UseAed)
-                stageManager.NotifyAedArrived();
 
             // 다음 라인 표시
             questUI.ShowQuestMessage(questSO.quests[currentLineIndex].questDescription);         

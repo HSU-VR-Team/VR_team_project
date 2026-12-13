@@ -12,7 +12,8 @@ public enum Action
     UseAed, // AED 사용
     Shake, // 환자를 흔드는 잘못된 행동
     //희일 추가. 위치(주소) 확인. 채점 대상은 아님. 에셋에 숫자로 저장되므로 맨 뒤에 추가.
-    CheckLocation
+    CheckLocation,
+    None
 }
 
 public enum MentalResult

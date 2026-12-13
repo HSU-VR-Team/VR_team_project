@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2822219904473698337}
   - component: {fileID: 7102348429168336090}
+  - component: {fileID: 6634162856822622575}
   m_Layer: 0
   m_Name: cutsceen
   m_TagString: Untagged
@@ -44,7 +45,7 @@ PlayableDirector:
   m_Enabled: 1
   serializedVersion: 3
   m_PlayableAsset: {fileID: 11400000, guid: ae1274a7ca10c0f489a4202d0114dbc6, type: 2}
-  m_InitialState: 1
+  m_InitialState: 0
   m_WrapMode: 2
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
@@ -59,9 +60,28 @@ PlayableDirector:
     value: {fileID: 2070903724976445800}
   - key: {fileID: -3875328241954433209, guid: ae1274a7ca10c0f489a4202d0114dbc6, type: 2}
     value: {fileID: 0}
+  - key: {fileID: -3951709569309416011, guid: ae1274a7ca10c0f489a4202d0114dbc6, type: 2}
+    value: {fileID: 0}
+  - key: {fileID: -6821162445240797590, guid: ae1274a7ca10c0f489a4202d0114dbc6, type: 2}
+    value: {fileID: 0}
+  - key: {fileID: -7643332176576654065, guid: ae1274a7ca10c0f489a4202d0114dbc6, type: 2}
+    value: {fileID: 0}
   m_ExposedReferences:
     m_References:
     - 31b2e1fa4d4090442af79f26bd1cfe78: {fileID: 0}
+--- !u!114 &6634162856822622575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5339465773992056948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5cf3ddc2e276974d969e5d83b5f1d4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::cutsceen1_start
+  title: {fileID: 0}
 --- !u!1001 &3367620668351919046
 PrefabInstance:
   m_ObjectHideFlags: 0

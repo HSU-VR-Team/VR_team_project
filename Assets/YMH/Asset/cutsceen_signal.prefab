@@ -93,6 +93,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::cutsceen_signal
   anim: {fileID: 0}
   middle_age: {fileID: 0}
+  aed: {fileID: 0}
+  phone: {fileID: 0}
+  playerPosition: {fileID: 0}
+  gamePosition: {fileID: 0}
 --- !u!95 &2425316222562254348
 Animator:
   serializedVersion: 7

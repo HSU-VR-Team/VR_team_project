@@ -9,6 +9,8 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
     private PlayableDirector introDirector;
     private cutsceen_signal postCutsceneAction;
     private CanvasGroup fadeGroup;
+    private MonoBehaviour headsetEmulator;
+    private bool headsetEmulatorWasEnabled;
     private bool transitionHandled;
 
     private void Awake()
@@ -19,6 +21,20 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
         GameObject fadePanel = GameObject.Find("fadePanel");
         if (fadePanel != null)
             fadeGroup = fadePanel.GetComponent<CanvasGroup>();
+
+        Transform playerRig = postCutsceneAction != null ? postCutsceneAction.playerPosition : null;
+        if (playerRig != null)
+        {
+            foreach (MonoBehaviour component in playerRig.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (component != null && component.GetType().Name == "OVRHeadsetEmulator")
+                {
+                    headsetEmulator = component;
+                    headsetEmulatorWasEnabled = component.enabled;
+                    break;
+                }
+            }
+        }
     }
 
     private void OnEnable()
@@ -31,6 +47,8 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
     {
         if (introDirector != null)
             introDirector.stopped -= HandleIntroStopped;
+
+        RestoreHeadsetEmulator();
     }
 
     private void Start()
@@ -54,6 +72,7 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
             fadeGroup.blocksRaycasts = false;
         }
 
+        SetHeadsetEmulatorEnabled(false);
         introDirector.Play();
     }
 
@@ -76,6 +95,8 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
         // Let the XR rig apply its new origin before revealing the view.
         yield return null;
         yield return FadeTo(0f);
+
+        RestoreHeadsetEmulator();
     }
 
     private IEnumerator FadeTo(float targetAlpha)
@@ -99,5 +120,17 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
         }
 
         fadeGroup.alpha = targetAlpha;
+    }
+
+    private void SetHeadsetEmulatorEnabled(bool isEnabled)
+    {
+        if (headsetEmulator != null)
+            headsetEmulator.enabled = isEnabled;
+    }
+
+    private void RestoreHeadsetEmulator()
+    {
+        if (headsetEmulator != null)
+            headsetEmulator.enabled = headsetEmulatorWasEnabled;
     }
 }

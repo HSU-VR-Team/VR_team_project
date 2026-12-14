@@ -5127,6 +5127,114 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSceneEntryCutscene
   transitionFadeDuration: 0.45
+--- !u!1001 &910000000000000011
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2672bd46890f30441a13d3bbfe13e924, type: 3}
+--- !u!114 &910000000000000012 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8557534754009333080, guid: 2672bd46890f30441a13d3bbfe13e924, type: 3}
+  m_PrefabInstance: {fileID: 910000000000000011}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e471b4522ccd747810c60aa453c1cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YHI.ViewUI
+--- !u!1001 &910000000000000013
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e73e3f7247a49b64d8dc6eb1a3eb072d, type: 3}
+--- !u!114 &910000000000000014 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 719422332984291639, guid: e73e3f7247a49b64d8dc6eb1a3eb072d, type: 3}
+  m_PrefabInstance: {fileID: 910000000000000013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e65ab3daa4ca5498eea050a660a6d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestUI
+--- !u!1 &910000000000000015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 910000000000000016}
+  - component: {fileID: 910000000000000017}
+  m_Layer: 0
+  m_Name: QuestManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &910000000000000016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000000000000015}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &910000000000000017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910000000000000015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f29d35c035614ea4caa86e32c75364ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YHI.QuestManager
+  questSO: {fileID: 11400000, guid: ad3ee53c2d13a9e4b895db5af7f7c631, type: 2}
+  questUI: {fileID: 910000000000000014}
+  viewUI: {fileID: 910000000000000012}
+  stageManager: {fileID: 910000000000000003}
+  hand: {fileID: 910000000000000018}
+--- !u!114 &910000000000000018 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4794138597195694786, guid: 2d99617c86cba34448a5da35a3aadc2a, type: 3}
+  m_PrefabInstance: {fileID: 79363565}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4add976740778af4b824062c7281fcae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YHI.Interactor
 --- !u!1 &913579246801357904 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5339465773992056948, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
@@ -13170,3 +13278,6 @@ SceneRoots:
   - {fileID: 910000000000000002}
   - {fileID: 910000000000000006}
   - {fileID: 79363565}
+  - {fileID: 910000000000000011}
+  - {fileID: 910000000000000013}
+  - {fileID: 910000000000000016}

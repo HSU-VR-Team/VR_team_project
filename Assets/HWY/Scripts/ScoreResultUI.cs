@@ -4,77 +4,22 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Canvas와 Text를 지정하면 스테이지 종료 시 필수 행동 순서대로 결과를 재생한다.
+// Canvas, Text와 배경 및 결과 패널 CanvasGroup를 지정하면 스테이지 종료 시 필수 행동 순서대로 결과를 재생한다.
 public sealed class ScoreResultUI : MonoBehaviour
 {
     [SerializeField] private StageManager stageManager;
     [SerializeField] private Canvas resultCanvas;
     [SerializeField] private Text resultText;
-    [SerializeField] private Image background;
+    [SerializeField] private CanvasGroup backdrop;
+    [SerializeField] private CanvasGroup resultPanel;
+    [SerializeField, Min(0f)] private float dimDuration = 0.8f;
+    [SerializeField, Min(0f)] private float panelDuration = 0.25f;
     [SerializeField, Min(0f)] private float stepDelay = 0.6f;
     [SerializeField, Min(0f)] private float verdictDelay = 0.45f;
 
     private Coroutine revealRoutine;
 
-    private void Awake()
-    {
-        if (resultCanvas == null && resultText == null)
-            CreateDefaultCanvas();
-        if (resultCanvas == null)
-            resultCanvas = GetComponent<Canvas>();
-        if (resultText == null)
-            resultText = GetComponentInChildren<Text>(true);
-        if (background != null)
-            background.color = new Color(0.2f, 0.2f, 0.2f, 0.7f);
-        if (resultCanvas != null)
-            resultCanvas.enabled = false;
-    }
-
-    private void LateUpdate()
-    {
-        if (resultCanvas == null || !resultCanvas.enabled || resultCanvas.renderMode != RenderMode.WorldSpace)
-            return;
-        Camera camera = Camera.main;
-        if (camera == null)
-            return;
-        resultCanvas.transform.SetPositionAndRotation(
-            camera.transform.TransformPoint(new Vector3(0f, 0f, 1.2f)), camera.transform.rotation);
-    }
-
-    private void CreateDefaultCanvas()
-    {
-        var canvasObject = new GameObject("Score Result Canvas", typeof(RectTransform), typeof(Canvas));
-        canvasObject.transform.SetParent(transform, false);
-        resultCanvas = canvasObject.GetComponent<Canvas>();
-        resultCanvas.renderMode = RenderMode.WorldSpace;
-        var canvasRect = canvasObject.GetComponent<RectTransform>();
-        canvasRect.sizeDelta = new Vector2(800f, 600f);
-        canvasRect.localScale = Vector3.one * 0.0015f;
-
-        var panelObject = new GameObject("Gray Background", typeof(RectTransform), typeof(Image));
-        panelObject.transform.SetParent(canvasObject.transform, false);
-        var panelRect = panelObject.GetComponent<RectTransform>();
-        panelRect.anchorMin = Vector2.zero;
-        panelRect.anchorMax = Vector2.one;
-        panelRect.offsetMin = Vector2.zero;
-        panelRect.offsetMax = Vector2.zero;
-        background = panelObject.GetComponent<Image>();
-
-        var textObject = new GameObject("Score Lines", typeof(RectTransform), typeof(Text));
-        textObject.transform.SetParent(panelObject.transform, false);
-        var textRect = textObject.GetComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(35f, 25f);
-        textRect.offsetMax = new Vector2(-35f, -25f);
-        resultText = textObject.GetComponent<Text>();
-        resultText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        resultText.fontSize = 32;
-        resultText.color = Color.white;
-        resultText.alignment = TextAnchor.UpperLeft;
-        resultText.horizontalOverflow = HorizontalWrapMode.Wrap;
-        resultText.verticalOverflow = VerticalWrapMode.Overflow;
-    }
+    private void Awake() => HideResult();
 
     [ContextMenu("Test Show Score Result")]
     private void TestShowScoreResult()
@@ -108,21 +53,20 @@ public sealed class ScoreResultUI : MonoBehaviour
     {
         if (stageManager != null)
             stageManager.StageEnded -= ShowResult;
-        if (revealRoutine != null)
-            StopCoroutine(revealRoutine);
-        revealRoutine = null;
+        HideResult();
     }
 
     public void ShowResult(ScoreResult result)
     {
-        if (resultCanvas == null || resultText == null)
+        if (resultCanvas == null || resultText == null || backdrop == null || resultPanel == null)
         {
-            Debug.LogError("점수 UI에 Canvas와 Text를 연결해야 합니다.", this);
+            Debug.LogError("점수 UI에 Canvas, Text와 배경 및 결과 패널 CanvasGroup를 연결해야 합니다.", this);
             return;
         }
 
         if (revealRoutine != null)
             StopCoroutine(revealRoutine);
+        backdrop.alpha = resultPanel.alpha = 0f;
         resultCanvas.enabled = true;
         revealRoutine = StartCoroutine(Reveal(result));
     }
@@ -136,10 +80,22 @@ public sealed class ScoreResultUI : MonoBehaviour
             resultCanvas.enabled = false;
     }
 
+    private static IEnumerator FadeIn(CanvasGroup group, float duration)
+    {
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            group.alpha = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            yield return null;
+        }
+        group.alpha = 1f;
+    }
+
     private IEnumerator Reveal(ScoreResult result)
     {
-        var lines = new StringBuilder();
         resultText.text = string.Empty;
+        yield return FadeIn(backdrop, dimDuration);
+        yield return FadeIn(resultPanel, panelDuration);
+        var lines = new StringBuilder();
         foreach (Action action in result.RequiredActions)
         {
             lines.Append(ActionName(action));

@@ -16,7 +16,6 @@ public sealed class GameSessionManager : MonoBehaviour
         }
 
         BeginSession();
-        stageManager.BeginStage();
     }
 
     public void BeginSession() => stageResults.Clear();

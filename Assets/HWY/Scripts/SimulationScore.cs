@@ -11,8 +11,7 @@ public enum Action
     StartChestCompressions, // 비정상 호흡이면 가슴압박 시작
     UseAed, // AED 사용
     Shake, // 환자를 흔드는 잘못된 행동
-    //희일 추가. 위치(주소) 확인. 채점 대상은 아님. 에셋에 숫자로 저장되므로 맨 뒤에 추가.
-    CheckLocation,
+    CheckLocation, // 표지판으로 위치 전달. 에셋에 저장된 enum 번호를 유지한다.
     None
 }
 
@@ -73,15 +72,18 @@ public sealed class SimulationScore
 
     public ScoreResult Evaluate(MentalResult mental, BreathingResult breathing)
     {
-        var required = new List<Action>
-        {
-            Action.CheckResponse
-        };
-
-        if (mental == MentalResult.Unconscious)
+        var required = new List<Action>();
+        // 119 통화에서 신고와 AED 요청을 함께 기록한 뒤 QuestSO의 위치 전달 단계가 시작된다.
+        if (mental == MentalResult.Unconscious || IsRecorded(Action.Call119) || requiresAed)
         {
             required.Add(Action.Call119);
             required.Add(Action.RequestAed);
+            required.Add(Action.CheckLocation);
+        }
+        required.Add(Action.CheckResponse);
+
+        if (mental == MentalResult.Unconscious)
+        {
             required.Add(Action.CheckBreathing);
             if (breathing == BreathingResult.Abnormal)
             {
@@ -94,6 +96,7 @@ public sealed class SimulationScore
         int completed = 0;
         int orderErrors = 0;
         var missingActions = new List<Action>();
+        var outOfOrderActions = new List<Action>();
         float lastTime = -1f;
         foreach (Action action in required)
         {
@@ -104,15 +107,15 @@ public sealed class SimulationScore
             }
 
             completed++;
-            // 119 신고와 AED 요청은 같은 상호작용에서 기록할 수 있다.
-            if (action == Action.RequestAed
-                && completedAt.TryGetValue(Action.CheckResponse, out float responseTime)
-                && time < responseTime)
+            // 같은 통화에서 자동 기록되는 AED 요청은 별도의 순서 판정에서 제외한다.
+            if (action == Action.RequestAed)
+                continue;
+            if (time < lastTime)
+            {
                 orderErrors++;
-            else if (action != Action.RequestAed && time < lastTime)
-                orderErrors++;
-            if (action != Action.RequestAed)
-                lastTime = Math.Max(lastTime, time);
+                outOfOrderActions.Add(action);
+            }
+            lastTime = Math.Max(lastTime, time);
         }
 
         // 배점은 게임 규칙이다. CPR 4분 기준은 첫 가슴압박 시작에만 적용한다.
@@ -141,7 +144,8 @@ public sealed class SimulationScore
         return new ScoreResult(Math.Max(0, Math.Min(100, total - shakePenalty)), actionPoints, orderPoints, timePoints,
             missingActions.Count + missingResults, orderErrors, shakePenalty,
             missingActions.AsReadOnly(), new ReadOnlyDictionary<Action, float>(new Dictionary<Action, float>(completedAt)),
-            mental == MentalResult.Unknown, mental == MentalResult.Unconscious && breathing == BreathingResult.Unknown);
+            mental == MentalResult.Unknown, mental == MentalResult.Unconscious && breathing == BreathingResult.Unknown,
+            required.AsReadOnly(), outOfOrderActions.AsReadOnly());
     }
 }
 
@@ -158,10 +162,13 @@ public readonly struct ScoreResult
     public readonly IReadOnlyDictionary<Action, float> RecordedActions;
     public readonly bool MissingMentalResult;
     public readonly bool MissingBreathingResult;
+    public readonly IReadOnlyList<Action> RequiredActions;
+    public readonly IReadOnlyList<Action> OutOfOrderActions;
 
     public ScoreResult(int total, int actionPoints, int orderPoints, int timePoints, int missingActions, int orderErrors,
         int shakePenalty, IReadOnlyList<Action> missingActionTypes, IReadOnlyDictionary<Action, float> recordedActions,
-        bool missingMentalResult, bool missingBreathingResult)
+        bool missingMentalResult, bool missingBreathingResult,
+        IReadOnlyList<Action> requiredActions, IReadOnlyList<Action> outOfOrderActions)
     {
         Total = total;
         ActionPoints = actionPoints;
@@ -174,5 +181,7 @@ public readonly struct ScoreResult
         RecordedActions = recordedActions;
         MissingMentalResult = missingMentalResult;
         MissingBreathingResult = missingBreathingResult;
+        RequiredActions = requiredActions;
+        OutOfOrderActions = outOfOrderActions;
     }
 }

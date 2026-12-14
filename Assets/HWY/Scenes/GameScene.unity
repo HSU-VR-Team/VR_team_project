@@ -5114,6 +5114,24 @@ MonoBehaviour:
   ambulanceDirector: {fileID: 1963543913}
   scoreResultUI: {fileID: 910000000000000004}
   goldenTimeSeconds: 240
+--- !u!114 &910000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 913579246801357904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9b4054bfddc43398890c789c3027287, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameSceneEntryCutscene
+  transitionFadeDuration: 0.45
+--- !u!1 &913579246801357904 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5339465773992056948, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
+  m_PrefabInstance: {fileID: 8144592886271845918}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &934614704409033350
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -7665,6 +7683,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1512427716687579079, guid: 874e7decfa25c1c4c8dab966a5dbf808, type: 3}
+      propertyPath: m_Events.m_Events.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1512427716687579079, guid: 874e7decfa25c1c4c8dab966a5dbf808, type: 3}
       propertyPath: m_Events.m_Events.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 0}
@@ -7747,10 +7769,6 @@ PrefabInstance:
     - target: {fileID: 2674128513864938493, guid: 874e7decfa25c1c4c8dab966a5dbf808, type: 3}
       propertyPath: m_Name
       value: cutsceen_signal
-      objectReference: {fileID: 0}
-    - target: {fileID: 1512427716687579079, guid: 874e7decfa25c1c4c8dab966a5dbf808, type: 3}
-      propertyPath: m_Events.m_Events.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12067,7 +12085,7 @@ PrefabInstance:
     - target: {fileID: 7102348429168336090, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
       propertyPath: m_SceneBindings.Array.data[5].value
       value: 
-      objectReference: {fileID: 1896371568}
+      objectReference: {fileID: 0}
     - target: {fileID: 7102348429168336090, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
       propertyPath: m_ExposedReferences.m_References.Array.data[0].second
       value: 
@@ -12080,23 +12098,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 910000000000000009}
   m_SourcePrefab: {fileID: 100100000, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
---- !u!1 &913579246801357904 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5339465773992056948, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
-  m_PrefabInstance: {fileID: 8144592886271845918}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &910000000000000009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 913579246801357904}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9b4054bfddc43398890c789c3027287, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::GameSceneEntryCutscene
 --- !u!23 &8162054577768265308
 MeshRenderer:
   m_ObjectHideFlags: 0

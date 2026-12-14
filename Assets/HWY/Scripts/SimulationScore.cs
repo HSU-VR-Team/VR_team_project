@@ -11,8 +11,7 @@ public enum Action
     StartChestCompressions, // 비정상 호흡이면 가슴압박 시작
     UseAed, // AED 사용
     Shake, // 환자를 흔드는 잘못된 행동
-    //희일 추가. 위치(주소) 확인. 채점 대상은 아님. 에셋에 숫자로 저장되므로 맨 뒤에 추가.
-    CheckLocation,
+    CheckLocation, // 표지판으로 위치 전달. 에셋에 저장된 enum 번호를 유지한다.
     None
 }
 
@@ -73,15 +72,18 @@ public sealed class SimulationScore
 
     public ScoreResult Evaluate(MentalResult mental, BreathingResult breathing)
     {
-        var required = new List<Action>
-        {
-            Action.CheckResponse
-        };
-
-        if (mental == MentalResult.Unconscious)
+        var required = new List<Action>();
+        // 119 통화에서 신고와 AED 요청을 함께 기록한 뒤 QuestSO의 위치 전달 단계가 시작된다.
+        if (mental == MentalResult.Unconscious || IsRecorded(Action.Call119) || requiresAed)
         {
             required.Add(Action.Call119);
             required.Add(Action.RequestAed);
+            required.Add(Action.CheckLocation);
+        }
+        required.Add(Action.CheckResponse);
+
+        if (mental == MentalResult.Unconscious)
+        {
             required.Add(Action.CheckBreathing);
             if (breathing == BreathingResult.Abnormal)
             {
@@ -105,19 +107,15 @@ public sealed class SimulationScore
             }
 
             completed++;
-            // 119 신고와 AED 요청은 같은 상호작용에서 기록할 수 있다.
-            bool outOfOrder = action == Action.RequestAed
-                && completedAt.TryGetValue(Action.CheckResponse, out float responseTime)
-                && time < responseTime;
-            if (action != Action.RequestAed && time < lastTime)
-                outOfOrder = true;
-            if (outOfOrder)
+            // 같은 통화에서 자동 기록되는 AED 요청은 별도의 순서 판정에서 제외한다.
+            if (action == Action.RequestAed)
+                continue;
+            if (time < lastTime)
             {
                 orderErrors++;
                 outOfOrderActions.Add(action);
             }
-            if (action != Action.RequestAed)
-                lastTime = Math.Max(lastTime, time);
+            lastTime = Math.Max(lastTime, time);
         }
 
         // 배점은 게임 규칙이다. CPR 4분 기준은 첫 가슴압박 시작에만 적용한다.

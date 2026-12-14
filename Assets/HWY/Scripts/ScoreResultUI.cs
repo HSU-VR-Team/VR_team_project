@@ -31,10 +31,11 @@ public sealed class ScoreResultUI : MonoBehaviour
         }
 
         var sample = new SimulationScore(true);
-        sample.Record(Action.CheckResponse, 1f);
-        sample.Record(Action.CheckBreathing, 2f);
         sample.Record(Action.Call119, 3f);
         sample.Record(Action.RequestAed, 3f);
+        sample.Record(Action.CheckLocation, 5f);
+        sample.Record(Action.CheckResponse, 8f);
+        sample.Record(Action.CheckBreathing, 12f);
         sample.Record(Action.StartChestCompressions, 60f);
         sample.RecordAedArrival(90f);
         sample.Record(Action.UseAed, 100f);
@@ -137,6 +138,7 @@ public sealed class ScoreResultUI : MonoBehaviour
             case Action.CheckResponse: return "반응 확인";
             case Action.Call119: return "119 부르기";
             case Action.RequestAed: return "AED 요청";
+            case Action.CheckLocation: return "위치 전달 (표지판)";
             case Action.CheckBreathing: return "호흡 확인";
             case Action.StartChestCompressions: return "가슴압박 시작";
             case Action.UseAed: return "AED 사용";

@@ -8440,19 +8440,7 @@ MonoBehaviour:
       m_Calls: []
   _whenUnselect:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8436225695342200255}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   _whenMove:
     m_PersistentCalls:
       m_Calls: []
@@ -8563,6 +8551,7 @@ Transform:
   - {fileID: 5018023600476904515}
   - {fileID: 2748072194921107537}
   - {fileID: 1006317186776895877}
+  - {fileID: 1600242517654424286}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &726430207929489725
@@ -8580,7 +8569,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8133307240823139320}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -8644,8 +8633,8 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
@@ -9074,7 +9063,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2748072194921107537
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10916,3 +10905,65 @@ Transform:
   - {fileID: 2607316366066018094}
   m_Father: {fileID: 6901256474574318835}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1278896306105462069
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6168886118084217419}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.003
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.10699999
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.115
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.0014510304
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.0006769076
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.90630674
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.42261758
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180.183
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+      propertyPath: m_Name
+      value: Mobile Phone
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+--- !u!4 &1600242517654424286 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 032e2ca2ea98c924c9a0b1ca68623103, type: 3}
+  m_PrefabInstance: {fileID: 1278896306105462069}
+  m_PrefabAsset: {fileID: 0}

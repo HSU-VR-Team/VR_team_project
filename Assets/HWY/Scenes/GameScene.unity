@@ -556,7 +556,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8513079260670658231, guid: 2d99617c86cba34448a5da35a3aadc2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1422607301}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2d99617c86cba34448a5da35a3aadc2a, type: 3}
 --- !u!4 &79363566 stripped
@@ -1315,6 +1318,16 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!20 &393276392 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 6371935117824764990, guid: 2d99617c86cba34448a5da35a3aadc2a, type: 3}
+  m_PrefabInstance: {fileID: 79363565}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &393276391 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8513079260670658231, guid: 2d99617c86cba34448a5da35a3aadc2a, type: 3}
+  m_PrefabInstance: {fileID: 79363565}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &416474096
 GameObject:
   m_ObjectHideFlags: 0
@@ -2682,7 +2695,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1896371567}
-  m_Father: {fileID: 1634872110}
+  m_Father: {fileID: 393276391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -2696,7 +2709,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1422607300}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ee10491ef6d5d1d49a270cf6b09bdc19, type: 3}
   m_Name: 
@@ -2768,9 +2781,9 @@ Canvas:
   m_GameObject: {fileID: 1422607300}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
-  m_PlaneDistance: 100
+  m_RenderMode: 1
+  m_Camera: {fileID: 393276392}
+  m_PlaneDistance: 0.15
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
   m_OverrideSorting: 0
@@ -3120,8 +3133,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1422607301}
+  m_Children: []
   m_Father: {fileID: 1065597417}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!20 &1634872111

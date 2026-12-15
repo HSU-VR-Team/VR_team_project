@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Canvas, Text와 배경 및 결과 패널 CanvasGroup를 지정하면 스테이지 종료 시 필수 행동 순서대로 결과를 재생한다.
@@ -12,6 +13,8 @@ public sealed class ScoreResultUI : MonoBehaviour
     [SerializeField] private Text resultText;
     [SerializeField] private CanvasGroup backdrop;
     [SerializeField] private CanvasGroup resultPanel;
+    [SerializeField] private QuestUI questUI;
+    [SerializeField] private GameObject returnToTitleRay;
     [SerializeField, Min(0f)] private float dimDuration = 0.8f;
     [SerializeField, Min(0f)] private float panelDuration = 0.25f;
     [SerializeField, Min(0f)] private float stepDelay = 0.6f;
@@ -67,6 +70,8 @@ public sealed class ScoreResultUI : MonoBehaviour
 
         if (revealRoutine != null)
             StopCoroutine(revealRoutine);
+        if (returnToTitleRay != null)
+            returnToTitleRay.SetActive(false);
         backdrop.alpha = resultPanel.alpha = 0f;
         resultCanvas.enabled = true;
         revealRoutine = StartCoroutine(Reveal(result));
@@ -77,8 +82,19 @@ public sealed class ScoreResultUI : MonoBehaviour
         if (revealRoutine != null)
             StopCoroutine(revealRoutine);
         revealRoutine = null;
+        if (returnToTitleRay != null)
+            returnToTitleRay.SetActive(false);
         if (resultCanvas != null)
             resultCanvas.enabled = false;
+    }
+
+    public void ReturnToTitle()
+    {
+        if (returnToTitleRay == null || !returnToTitleRay.activeInHierarchy)
+            return;
+
+        returnToTitleRay.SetActive(false);
+        SceneManager.LoadScene("TitleScene");
     }
 
     private static IEnumerator FadeIn(CanvasGroup group, float duration)
@@ -95,6 +111,8 @@ public sealed class ScoreResultUI : MonoBehaviour
     {
         resultText.text = string.Empty;
         yield return FadeIn(backdrop, dimDuration);
+        if (questUI != null)
+            questUI.HideQuestMessage();
         yield return FadeIn(resultPanel, panelDuration);
         var lines = new StringBuilder();
         foreach (Action action in result.RequiredActions)
@@ -128,6 +146,9 @@ public sealed class ScoreResultUI : MonoBehaviour
         // 정상 호흡/의식 있음 분기는 내부 점수를 100점 기준으로 환산한다.
         lines.Append($"총점 {result.Total}점!");
         resultText.text = lines.ToString();
+        yield return null;
+        if (returnToTitleRay != null)
+            returnToTitleRay.SetActive(true);
         revealRoutine = null;
     }
 

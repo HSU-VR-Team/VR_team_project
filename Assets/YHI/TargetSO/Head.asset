@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: Head
   m_EditorClassIdentifier: Assembly-CSharp::YHI.InteractionSO
   viewText: "\uD638\uD761\uC744 \uD655\uC778\uD558\uB294 \uC911..."
-  doneText: "\uD655\uC778 \uC644\uB8CC."
+  doneText: "\uD655\uC778 \uC644\uB8CC"
   action: 3
+  recordAction: 1
+  onlyOnQuestStep: 0

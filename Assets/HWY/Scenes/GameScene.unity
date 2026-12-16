@@ -3609,7 +3609,7 @@ GameObject:
   - component: {fileID: 1963543913}
   - component: {fileID: 1963543912}
   m_Layer: 0
-  m_Name: cutsceen2
+  m_Name: cutscene2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7965,7 +7965,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2674128513864938493, guid: 874e7decfa25c1c4c8dab966a5dbf808, type: 3}
       propertyPath: m_Name
-      value: cutsceen_signal
+      value: cutscene_signal
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12251,7 +12251,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5339465773992056948, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
       propertyPath: m_Name
-      value: cutsceen
+      value: cutscene
       objectReference: {fileID: 0}
     - target: {fileID: 5339465773992056948, guid: f06bd83ba344ec946914fded25e703cc, type: 3}
       propertyPath: m_IsActive

@@ -7,7 +7,7 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
     [SerializeField, Min(0f)] private float transitionFadeDuration = 0.45f;
 
     private PlayableDirector introDirector;
-    private cutsceen_signal postCutsceneAction;
+    private cutscene_signal postCutsceneAction;
     private CanvasGroup fadeGroup;
     private MonoBehaviour headsetEmulator;
     private bool headsetEmulatorWasEnabled;
@@ -16,7 +16,7 @@ public sealed class GameSceneEntryCutscene : MonoBehaviour
     private void Awake()
     {
         introDirector = GetComponent<PlayableDirector>();
-        postCutsceneAction = FindFirstObjectByType<cutsceen_signal>();
+        postCutsceneAction = FindFirstObjectByType<cutscene_signal>();
 
         GameObject fadePanel = GameObject.Find("fadePanel");
         if (fadePanel != null)

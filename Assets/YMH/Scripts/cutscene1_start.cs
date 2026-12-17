@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Playables;
 
-public class cutsceen1_start : MonoBehaviour
+public class cutscene1_start : MonoBehaviour
 {
     private PlayableDirector cutsceen1;
     public GameObject title;

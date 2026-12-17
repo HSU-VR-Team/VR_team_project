@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class cutsceen_signal : MonoBehaviour
+public class cutscene_signal : MonoBehaviour
 {
     public Animator anim; //방관자 애니메이션
     public GameObject middle_age; //게임플레이용 중년남성 모델

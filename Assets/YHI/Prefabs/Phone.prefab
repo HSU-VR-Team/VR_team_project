@@ -8528,7 +8528,7 @@ GameObject:
   - component: {fileID: 2480332837749427438}
   - component: {fileID: 5816045424423001152}
   - component: {fileID: 5557051246595134491}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Phone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
